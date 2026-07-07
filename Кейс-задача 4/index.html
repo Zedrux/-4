@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор — Кейс-задача № 4</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #e8e8e8;
+    }
+
+    .calculator {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: #e94560;
+    }
+
+    .inputs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .inputs input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .inputs input:focus {
+      border-color: #e94560;
+    }
+
+    .inputs input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .buttons button {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      color: #fff;
+    }
+
+    .buttons button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .buttons button:active {
+      transform: translateY(0);
+    }
+
+    #btn-sum {
+      background: linear-gradient(135deg, #00b894, #00cec9);
+    }
+
+    #btn-diff {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    }
+
+    #btn-mult {
+      background: linear-gradient(135deg, #fdcb6e, #e17055);
+    }
+
+    #btn-div {
+      background: linear-gradient(135deg, #e94560, #c0392b);
+    }
+
+    .result-wrapper label {
+      display: block;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #result {
+      min-height: 64px;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      font-size: 1.25rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    #result.error {
+      color: #ff6b6b;
+      border-color: rgba(255, 107, 107, 0.4);
+    }
+
+    #result.success {
+      color: #55efc4;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Калькулятор</h1>
+
+    <div class="inputs">
+      <input type="text" id="input-a" placeholder="Первое число" autocomplete="off">
+      <input type="text" id="input-b" placeholder="Второе число" autocomplete="off">
+    </div>
+
+    <div class="buttons">
+      <button type="button" id="btn-sum">сумма</button>
+      <button type="button" id="btn-diff">разность</button>
+      <button type="button" id="btn-mult">произведение</button>
+      <button type="button" id="btn-div">деление</button>
+    </div>
+
+    <div class="result-wrapper">
+      <label for="result">результат</label>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const inputA = document.getElementById('input-a');
+    const inputB = document.getElementById('input-b');
+    const resultBox = document.getElementById('result');
+
+    function сумма(a, b) {
+      return a + b;
+    }
+
+    function разность(a, b) {
+      return a - b;
+    }
+
+    function произведение(a, b) {
+      return a * b;
+    }
+
+    function деление(a, b) {
+      if (b === 0) {
+        throw new Error('Деление на ноль невозможно');
+      }
+      return a / b;
+    }
+
+    function isValidNumber(value) {
+      if (value.trim() === '') {
+        return false;
+      }
+      return !isNaN(Number(value)) && isFinite(Number(value));
+    }
+
+    function getNumbers() {
+      const aStr = inputA.value;
+      const bStr = inputB.value;
+
+      if (!isValidNumber(aStr) || !isValidNumber(bStr)) {
+        return null;
+      }
+
+      return {
+        a: Number(aStr),
+        b: Number(bStr)
+      };
+    }
+
+    function showResult(value) {
+      resultBox.textContent = value;
+      resultBox.className = 'success';
+    }
+
+    function showError(message) {
+      resultBox.textContent = message;
+      resultBox.className = 'error';
+    }
+
+    function clearResultStyle() {
+      resultBox.className = '';
+    }
+
+    function performOperation(operationFn) {
+      const numbers = getNumbers();
+
+      if (numbers === null) {
+        showError('Ошибка: введите корректные числа в оба поля');
+        return;
+      }
+
+      try {
+        const result = operationFn(numbers.a, numbers.b);
+        showResult(result);
+      } catch (error) {
+        showError('Ошибка: ' + error.message);
+      }
+    }
+
+    document.getElementById('btn-sum').addEventListener('click', function () {
+      performOperation(сумма);
+    });
+
+    document.getElementById('btn-diff').addEventListener('click', function () {
+      performOperation(разность);
+    });
+
+    document.getElementById('btn-mult').addEventListener('click', function () {
+      performOperation(произведение);
+    });
+
+    document.getElementById('btn-div').addEventListener('click', function () {
+      performOperation(деление);
+    });
+  </script>
+</body>
+</html>
